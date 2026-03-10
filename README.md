@@ -2,6 +2,8 @@
 
 ![FlowTime Screenshot](screenshot.png)
 
+🚀 **[Try it Live!](https://raw.githack.com/MrShafqatNadeem/taskmanagertimer/refs/heads/main/index.html)**
+
 A beautiful, lightweight, fullscreen Pomodoro timer and task manager designed for deep work. It runs smoothly as a standalone web app using HTML, Tailwind CSS, and pure JavaScript.
 
 ## Features ✨
