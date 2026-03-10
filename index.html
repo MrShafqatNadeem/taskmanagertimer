@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager Timer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Ending soon animation */
+        @keyframes pulse-red {
+            0%, 100% { color: #ef4444; text-shadow: 0 0 40px rgba(239, 68, 68, 0.6); transform: scale(1); }
+            50% { color: #f87171; text-shadow: 0 0 70px rgba(248, 113, 113, 0.9); transform: scale(1.02); }
+        }
+        .ending-soon {
+            animation: pulse-red 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-center items-center transition-colors duration-500 overflow-hidden relative">
+    
+    <!-- Decorative background elements -->
+    <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[150px] pointer-events-none z-0"></div>
+
+    <div class="absolute top-6 left-8 flex flex-col z-50">
+        <div id="liveClock" class="text-3xl md:text-5xl font-light tracking-wider text-slate-200 drop-shadow-md tabular-nums"></div>
+        <div id="liveDate" class="text-sm md:text-base font-medium tracking-widest text-indigo-400/80 uppercase mt-1"></div>
+    </div>
+
+    <div class="absolute top-6 right-6 flex gap-4 z-50">
+        <button id="fullscreenBtn" class="bg-slate-800/80 hover:bg-slate-700 p-3 rounded-full transition shadow-lg backdrop-blur" title="Toggle Fullscreen">
+            <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+        </button>
+    </div>
+
+    <main class="w-full max-w-[1700px] h-screen md:h-[90vh] z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 px-6 lg:px-10 items-center justify-center pt-24 md:pt-0">
+        
+        <!-- Left: Tasks List -->
+        <div class="glass-panel text-left rounded-3xl p-6 flex flex-col h-[75vh] lg:col-span-3 relative z-20">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    Tasks
+                </h3>
+            </div>
+            
+            <div class="flex flex-col gap-3 mb-6 bg-slate-800/40 p-3 rounded-2xl border border-slate-700/50">
+                <input type="text" id="newTaskInput" placeholder="Add task..." class="bg-slate-900/60 border border-slate-700/80 rounded-xl text-sm px-4 py-3 w-full focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition shadow-inner text-slate-200">
+                <div class="flex gap-2 w-full h-10">
+                    <div class="flex-1 flex items-center bg-slate-900/60 border border-slate-700/80 rounded-xl px-2 shadow-inner focus-within:ring-1 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition">
+                        <input type="number" id="newTaskHoursInput" placeholder="0" min="0" max="24" class="bg-transparent w-full text-center text-sm focus:outline-none text-slate-200" title="Hours" aria-label="Hours">
+                        <span class="text-slate-500 font-mono text-xs pr-1">h</span>
+                    </div>
+                    <div class="flex-1 flex items-center bg-slate-900/60 border border-slate-700/80 rounded-xl px-2 shadow-inner focus-within:ring-1 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition">
+                        <input type="number" id="newTaskMinsInput" placeholder="25" min="0" max="59" value="25" class="bg-transparent w-full text-center text-sm focus:outline-none text-slate-200" title="Minutes" aria-label="Minutes">
+                        <span class="text-slate-500 font-mono text-xs pr-1">m</span>
+                    </div>
+                    <button id="addTaskBtn" class="bg-indigo-600 hover:bg-indigo-500 w-12 rounded-xl font-bold font-mono text-xl transition shadow-lg shrink-0 flex items-center justify-center">+</button>
+                </div>
+            </div>
+            
+            <ul id="taskList" class="space-y-3 overflow-y-auto pr-2 custom-scrollbar flex-1 relative z-30">
+                <!-- Task items -->
+            </ul>
+        </div>
+
+        <!-- Center: Timer & Controls -->
+        <div class="flex flex-col items-center justify-center lg:col-span-6 h-full relative z-10">
+            <!-- Active Task Display -->
+            <div class="h-28 flex items-end justify-center mb-4">
+                <h2 id="activeTaskDisplay" class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-slate-400 tracking-wider text-center transition-all px-4 py-2 uppercase drop-shadow-xl" style="text-wrap: balance;">Select a Task</h2>
+            </div>
+
+            <!-- Timer Display -->
+            <div class="relative flex flex-col items-center group mb-12 w-full">
+                <!-- Ensure the timer scales but doesn't overflow -->
+                <div class="w-full flex justify-center">
+                    <div id="timerDisplay" class="text-[120px] sm:text-[180px] md:text-[200px] lg:text-[230px] xl:text-[250px] 2xl:text-[280px] leading-tight font-bold tracking-tighter tabular-nums drop-shadow-[0_0_40px_rgba(79,70,229,0.3)] transition-all duration-300">
+                        25:00
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-6 bg-slate-800/60 p-2 rounded-full backdrop-blur border border-slate-700/50 shadow-xl">
+                    <button id="modePomodoroBtn" class="px-8 py-3 rounded-full bg-indigo-600 text-white transition text-sm uppercase tracking-widest font-bold shadow-md">Pomodoro</button>
+                    <button id="modeStopwatchBtn" class="px-8 py-3 rounded-full text-slate-400 hover:text-white transition text-sm uppercase tracking-widest font-bold">Stopwatch</button>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex gap-8 items-center mt-2">
+                <button id="startPauseBtn" class="bg-indigo-600 hover:bg-indigo-500 hover:scale-105 active:scale-95 text-white w-28 h-28 lg:w-32 lg:h-32 rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(79,70,229,0.4)] transition-all duration-300 text-2xl lg:text-3xl font-bold z-10 tracking-wide uppercase">Start</button>
+                <button id="resetBtn" class="bg-slate-800 hover:bg-slate-700 hover:scale-105 active:scale-95 text-slate-300 w-20 h-20 lg:w-24 lg:h-24 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 text-lg lg:text-xl font-medium border border-slate-700/50 uppercase tracking-wider">Reset</button>
+            </div>
+        </div>
+
+        <!-- Right: History Logs -->
+        <div class="glass-panel text-left rounded-3xl p-6 flex flex-col h-[75vh] lg:col-span-3 relative z-20 group">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    History
+                </h3>
+                <div class="flex gap-2">
+                    <button id="loadLogFileBtn" class="text-xs font-bold tracking-widest uppercase bg-slate-700/80 hover:bg-slate-600 px-3 py-2 rounded-lg transition" title="Load logs from history.txt">Load</button>
+                    <button id="saveLogFileBtn" class="text-xs font-bold tracking-widest uppercase bg-emerald-600/90 hover:bg-emerald-500 px-3 py-2 rounded-lg transition shadow-[0_0_15px_rgba(16,185,129,0.2)]" title="Save logs to history.txt">Save</button>
+                </div>
+            </div>
+            <div class="bg-slate-900/40 rounded-2xl p-4 flex-1 overflow-y-auto border border-slate-800/60 shadow-inner custom-scrollbar relative z-30">
+                <ul id="logList" class="space-y-3 text-sm text-slate-300">
+                    <li class="text-center text-slate-500 italic mt-12">No logs found. Finish a session or load a file.</li>
+                </ul>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Audio for completion -->
+    <audio id="completionSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
