@@ -1,5 +1,7 @@
 # FlowTime: The Clean Focus Manager ⏳
 
+![FlowTime Screenshot](screenshot.png)
+
 A beautiful, lightweight, fullscreen Pomodoro timer and task manager designed for deep work. It runs smoothly as a standalone web app using HTML, Tailwind CSS, and pure JavaScript.
 
 ## Features ✨
